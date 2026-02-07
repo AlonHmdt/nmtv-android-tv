@@ -1,0 +1,6 @@
+# Add icons and other resources here
+# This directory is tracked but keep it for drawable resources
+
+# You need to add:
+# - app_icon.png (512x512px) - Main launcher icon
+# - app_banner.png (320x180px) - TV home screen banner

@@ -1,0 +1,33 @@
+# Android TV Build Files
+*.iml
+.gradle
+/local.properties
+/.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+bin/
+gen/
+out/
+
+# Keystore files (keep these secret!)
+*.jks
+*.keystore
+keystore.properties
+
+# Android Studio
+.idea/
+.navigation/
+captures/
+output.json
+
+# Gradle
+.gradle/
+build/
