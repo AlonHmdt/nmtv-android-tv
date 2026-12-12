@@ -1,6 +1,11 @@
 package com.nmtv.musicchannel
 
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -8,6 +13,7 @@ import android.view.KeyEvent
 import android.view.View
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -16,6 +22,7 @@ import androidx.appcompat.app.AppCompatActivity
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+    private var usesRemoteControls = true
     
     // Development - use your computer's local IP
     // private val webAppUrl = "http://10.0.2.2:4200/"  // This is Android emulator's alias for localhost
@@ -42,10 +49,15 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
         
         webView = findViewById(R.id.webview)
-        
-        // Make WebView not consume key events
-        webView.isFocusable = false
-        webView.isFocusableInTouchMode = false
+
+        val uiMode = resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK
+        usesRemoteControls = uiMode == Configuration.UI_MODE_TYPE_TELEVISION ||
+            packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
+            !packageManager.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)
+
+        // Leave focus with the activity for remote key translation.
+        webView.isFocusable = !usesRemoteControls
+        webView.isFocusableInTouchMode = !usesRemoteControls
         
         // Configure WebView settings
         webView.apply {
@@ -59,9 +71,8 @@ class MainActivity : AppCompatActivity() {
                 mediaPlaybackRequiresUserGesture = false
                 mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
                 
-                // Inject custom user agent to identify this as Android TV app
-                val defaultUA = userAgentString
-                userAgentString = "$defaultUA NMTV_AndroidTV"
+                val mode = if (usesRemoteControls) "NMTV_AndroidRemote" else "NMTV_AndroidTouch"
+                userAgentString = "$userAgentString $mode"
                 
                 // Enable video playback
                 allowContentAccess = true
@@ -92,11 +103,30 @@ class MainActivity : AppCompatActivity() {
             // Add JavaScript interface for webapp to call native functions
             addJavascriptInterface(AndroidInterface(), "AndroidInterface")
             
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+                    request.isForMainFrame && openSupportInBrowser(request.url)
+
+                @Suppress("OVERRIDE_DEPRECATION")
+                override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean =
+                    openSupportInBrowser(Uri.parse(url))
+            }
             webChromeClient = WebChromeClient()
             
             // Load your webapp
             loadUrl(webAppUrl)
+        }
+    }
+
+    private fun openSupportInBrowser(url: Uri): Boolean {
+        if (usesRemoteControls || url.scheme != "https" || url.host?.removePrefix("www.") != "buymeacoffee.com") {
+            return false
+        }
+        return try {
+            startActivity(Intent(Intent.ACTION_VIEW, url))
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
         }
     }
 
@@ -112,6 +142,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (!usesRemoteControls && keyCode != KeyEvent.KEYCODE_BACK) {
+            return super.onKeyDown(keyCode, event)
+        }
         // Map TV remote D-pad to keyboard events for your webapp
         return when (keyCode) {
             KeyEvent.KEYCODE_DPAD_UP -> {
@@ -147,6 +180,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
+        if (!usesRemoteControls) return super.onKeyUp(keyCode, event)
         return when (keyCode) {
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
                 handler.removeCallbacks(longPressRunnable)
