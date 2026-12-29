@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.nmtv.musicchannel">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Required permissions -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -15,10 +14,11 @@
         android:required="false" />
 
     <application
+        android:hardwareAccelerated="true"
         android:allowBackup="true"
         android:icon="@drawable/app_icon"
         android:banner="@drawable/app_banner"
-        android:label="NMTV"
+        android:label="${appLabel}"
         android:supportsRtl="true"
         android:theme="@style/Theme.NMTV"
         android:usesCleartextTraffic="true">
@@ -28,7 +28,7 @@
             android:name=".MainActivity"
             android:configChanges="orientation|keyboardHidden|screenSize"
             android:exported="true"
-            android:label="NMTV"
+            android:label="${appLabel}"
             android:launchMode="singleTask"
             android:screenOrientation="landscape"
             android:theme="@style/Theme.NMTV">

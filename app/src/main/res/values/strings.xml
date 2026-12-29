@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">NMTV</string>
+    <string name="starting">Starting…</string>
+    <string name="retrying">Reconnecting…</string>
+    <string name="startup_failed">NMTV couldn’t load. Check your connection and try again.</string>
+    <string name="retry">Try again</string>
+    <string name="diagnostics">NMTV  %1$s\nWebView  %2$s\nPage to UI  %3$s ms\nAuto retries  %4$d\nJava heap  %5$d MiB\nHW acceleration  %6$s</string>
     <string name="app_description">Noa\'s Music Television - Continuous music video streaming</string>
 </resources>

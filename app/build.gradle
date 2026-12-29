@@ -3,6 +3,11 @@ plugins {
     id 'kotlin-android'
 }
 
+def releaseStore = file(System.getenv('NMTV_RELEASE_STORE_FILE') ?:
+    new File(System.getProperty('user.home'), '.android/nmtv/nmtv-release.p12'))
+def releasePassword = System.getenv('NMTV_RELEASE_STORE_PASSWORD')
+def releaseFingerprint = '0364accd2e0d1d31bcf48895e309b4bc4b80ad98d3519f0118f185fab755e58c'
+
 android {
     namespace 'com.nmtv.musicchannel'
     compileSdk 34
@@ -11,16 +16,35 @@ android {
         applicationId "com.nmtv.musicchannel"
         minSdk 21
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        versionCode 4
+        versionName "1.2.1"
+        manifestPlaceholders = [appLabel: 'NMTV']
     }
 
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        release {
+            storeFile releaseStore
+            storeType 'PKCS12'
+            keyAlias 'nmtv'
+            storePassword releasePassword
+            keyPassword releasePassword
+        }
+    }
     buildTypes {
         release {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.debug  // Use debug signing for testing
+            signingConfig signingConfigs.release
+        }
+        tvTest {
+            initWith release
+            signingConfig signingConfigs.debug
+            applicationIdSuffix '.tvtest'
+            versionNameSuffix '-test'
+            manifestPlaceholders = [appLabel: 'NMTV Test']
+            matchingFallbacks = ['release']
         }
     }
     
@@ -34,7 +58,28 @@ android {
     }
 }
 
+// Prevent publishing an unsigned APK or silently changing the update identity.
+def verifyReleaseKey = tasks.register('verifyReleaseKey') {
+    doLast {
+        if (!releaseStore.isFile() || !releasePassword) {
+            throw new GradleException('Release signing requires the NMTV keystore and password. Run ./build-release.sh.')
+        }
+        def store = java.security.KeyStore.getInstance('PKCS12')
+        releaseStore.withInputStream { store.load(it, releasePassword.toCharArray()) }
+        def certificate = store.getCertificate('nmtv')
+        if (!store.isKeyEntry('nmtv') || !certificate ||
+            java.security.MessageDigest.getInstance('SHA-256').digest(certificate.encoded).encodeHex().toString() != releaseFingerprint) {
+            throw new GradleException('Unexpected NMTV release certificate. Restore the original keystore.')
+        }
+        certificate.checkValidity()
+    }
+}
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
+    dependsOn verifyReleaseKey
+}
+
 dependencies {
+    testImplementation 'junit:junit:4.13.2'
     implementation 'androidx.core:core-ktx:1.12.0'
     implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation 'androidx.leanback:leanback:1.0.0'

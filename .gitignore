@@ -20,6 +20,9 @@ out/
 # Keystore files (keep these secret!)
 *.jks
 *.keystore
+*.p12
+*.pfx
+*.key
 keystore.properties
 
 # Android Studio

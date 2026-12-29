@@ -4,10 +4,56 @@
     android:layout_height="match_parent"
     android:background="#000000">
 
-    <WebView
-        android:id="@+id/webview"
+    <FrameLayout
+        android:id="@+id/web_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:id="@+id/startup_panel"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#000000" />
-
+        android:gravity="center"
+        android:orientation="vertical"
+        android:background="#070707"
+        android:clickable="true"
+        android:padding="32dp">
+        <ImageView
+            android:layout_width="176dp"
+            android:layout_height="84dp"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/app_banner" />
+        <TextView
+            android:id="@+id/startup_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:text="@string/starting"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp" />
+        <Button
+            android:id="@+id/retry"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:paddingHorizontal="28dp"
+            android:backgroundTint="#FFCC00"
+            android:textColor="#111111"
+            android:text="@string/retry"
+            android:visibility="gone" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/diagnostics"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_margin="24dp"
+        android:padding="16dp"
+        android:background="#ED101010"
+        android:fontFamily="monospace"
+        android:lineSpacingExtra="4dp"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        android:visibility="gone" />
 </FrameLayout>
